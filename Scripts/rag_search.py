@@ -6,7 +6,7 @@
 # RETRIEVE- embed the user's query the same way, rank chunks by cosine similarity
 # SELECT  - the document whose chunk scores highest is the "most accurate" document
 # AUGMENT - build a prompt (context + question) you could send to any LLM
-
+g
 # Install:  pip install scikit-learn pypdf
 # Run:      python rag_search.py ./my_documents
 
@@ -21,7 +21,6 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 # Load
 def read_file(path: Path) -> str:
-    """Return the raw text of a .txt or .pdf file."""
     if path.suffix.lower() == ".pdf":
         reader = PdfReader(str(path))
         return "\n".join(page.extract_text() or "" for page in reader.pages)
@@ -29,7 +28,6 @@ def read_file(path: Path) -> str:
 
 
 def load_documents(folder: str) -> dict:
-    """Return {filename: text} for every .txt / .pdf in the folder."""
     docs = {}
     for path in sorted(Path(folder).iterdir()):
         if path.suffix.lower() in {".txt", ".pdf"}:
@@ -41,7 +39,6 @@ def load_documents(folder: str) -> dict:
 
 # Chunk
 def chunk_text(text: str, size: int = 150, overlap: int = 30) -> list:
-    """Split text into chunks of `size` words; neighbors share `overlap` words."""
     words = text.split()
     step = size - overlap
     return [" ".join(words[i:i + size]) for i in range(0, max(len(words), 1), step)]
@@ -66,21 +63,18 @@ class RAGSearch:
         self.chunk_vectors = self.vectorizer.fit_transform(self.chunks)
 
     def search(self, query: str, top_k: int = 3) -> list:
-        """Return the top_k best chunks as (filename, score, chunk_text)."""
         query_vec = self.vectorizer.transform([query])
         scores = cosine_similarity(query_vec, self.chunk_vectors).ravel()
         best = scores.argsort()[::-1][:top_k]
         return [(self.sources[i], float(scores[i]), self.chunks[i]) for i in best]
 
     def best_document(self, query: str) -> tuple:
-        """Pick the single most relevant document (by its best-scoring chunk)."""
         filename, score, chunk = self.search(query, top_k=1)[0]
         return filename, score, chunk
 
 
 # augment
 def build_prompt(query: str, results: list) -> str:
-    """The 'A' in RAG: stuff retrieved text into the prompt for an LLM."""
     context = "\n\n".join(f"[{name}]\n{chunk}" for name, _, chunk in results)
     return (
         "Answer the question using ONLY the context below. "
