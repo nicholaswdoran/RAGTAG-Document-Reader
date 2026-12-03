@@ -1,0 +1,24 @@
+# RAG Hyperparameter Configuration
+
+documents:
+  folder: "./documents"
+
+chunking:
+  size: 60
+  overlap: 10
+
+tfidf:
+  stop_words: "english"
+  ngram_range: [1, 2]
+  max_features: null
+  min_df: 1
+  max_df: 1.0
+
+retrieval:
+  top_k: 2
+  min_similarity: 0.0
+
+llm:
+  model: "google/flan-t5-base"
+  max_new_tokens: 100
+  truncation: true

@@ -1,0 +1,6 @@
+pypdf
+scikit-learn
+transformers>=4.50,<5
+torch
+sentencepiece
+pyyaml
