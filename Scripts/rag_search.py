@@ -6,7 +6,6 @@
 # RETRIEVE- embed the user's query the same way, rank chunks by cosine similarity
 # SELECT  - the document whose chunk scores highest is the "most accurate" document
 # AUGMENT - build a prompt (context + question) you could send to any LLM
-g
 # Install:  pip install scikit-learn pypdf
 # Run:      python rag_search.py ./my_documents
 
