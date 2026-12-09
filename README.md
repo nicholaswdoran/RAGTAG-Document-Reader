@@ -1,113 +1,76 @@
 # RAGTAG Document Reader
 
-EGR 444 final project - Nick Doran and Connor Valdez
+EGR 444 final project by Nick Doran and Connor Valdez (URI).
 
-This is a program that lets you ask questions about a folder of documents (PDFs or text files) and it gives you an answer from them. We made it with technicians in mind, like if you have a bunch of service manuals and you need to find one spec without digging through all of them.
+**Live app:** https://ragtag-document-reader-impv9zgtwxyvaxjyt7jfvp.streamlit.app/
 
-## How it works
+## About
 
-It's a RAG (retrieval augmented generation) program. Basically:
+RAGTAG lets a technician ask questions about service manuals instead of searching through them by hand. It finds the passages that best match the question, then a language model (FLAN-T5) writes an answer using only those passages. The passages are shown too, so you can check the answer.
 
-1. It reads all the PDF and txt files in the documents folder
-2. It splits them into chunks of 60 words (with 10 words overlapping)
-3. It turns each chunk into a TF-IDF vector
-4. When you ask a question it turns that into a vector too and uses cosine similarity to find the closest chunks
-5. It gives the best chunks plus your question to an LLM (google/flan-t5-base) and the LLM writes the answer
+There are two search options in the sidebar:
 
-The LLM is told to only use the chunks it was given, and to say it doesn't know if the answer isn't there.
+- **TF-IDF:** matches on keywords. Good for part numbers and fault codes.
+- **Fine-Tuned Semantic Transformer:** a MiniLM model we fine-tuned on electronics questions. Matches on meaning, so the question doesn't need the same wording as the manual.
 
-Everything runs on your own computer so you don't need an API key.
+The app comes with 10 sample manuals for fictional machines (TCU-101 to TCU-110). Example questions:
 
-## Setup
+- What is the resistance of heater 3 in TCU-101?
+- What is the control circuit fuse rating on the TCU-104?
+- What does fault code E90 mean on the TCU-104?
 
-You need Python 3.10 or newer and Git. If you're on Windows make sure you check "Add Python to PATH" when installing Python.
+## Running it locally
 
-Clone the repo:
+You need Python 3.10 to 3.12 and Git.
 
-```
+```bash
 git clone https://github.com/nicholaswdoran/RAGTAG-Document-Reader.git
 cd RAGTAG-Document-Reader
-```
-
-Make a virtual environment and turn it on.
-
-Windows:
-```
 python -m venv .venv
-.venv\Scripts\Activate.ps1
 ```
 
-Mac/Linux:
-```
-python3 -m venv .venv
-source .venv/bin/activate
-```
+Activate the virtual environment:
 
-You should see (.venv) at the start of the line in your terminal. If Windows gives you an error about running scripts being disabled, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` and try again.
+- Windows: `.venv\Scripts\activate`
+- Mac/Linux: `source .venv/bin/activate`
 
-Install the packages:
+Then install the packages and start the app:
 
-```
+```bash
 pip install -r requirements.txt
+streamlit run app.py
 ```
 
-This takes a while because torch is pretty big.
+The app opens at http://localhost:8501. The first run takes a few minutes because it downloads the language model.
 
-## Running it
+## Using your own documents
 
-Run this from the main folder of the repo:
+Put `.pdf` or `.txt` files in the `documents` folder and restart the app. Scanned PDFs won't work because there's no text to read.
 
-```
-python Scripts/rag_search.py
-```
+## Training and evaluation
 
-The first time you run it, it has to download the flan-t5 model (about 1 GB) so be patient. After it loads you should see something like:
+The fine-tuned model is already in `models/electronics`, so this is optional.
 
-```
-Indexed 11 documents into 51 chunks.
-...
-Ready.
-
-Ask a question (or 'quit'):
+```bash
+python src/train.py      # fine-tunes MiniLM on the ElectricalElectronicsIR dataset
+python src/evaluate.py   # compares TF-IDF, BM25, pretrained, fine-tuned, and hybrid retrieval
 ```
 
-Then just type a question. We put 10 sample service manuals in the documents folder (TCU-101 to TCU-110, they're made up machines) so you can test it. For example:
-
-```
-Ask a question (or 'quit'): What does fault code E90 mean on the TCU-101?
-```
-
-It will show you which document it thinks is most relevant, the passage it found, and then the answer. Type quit to stop.
-
-If you want to use your own files, either put them in the documents folder or give it a folder when you run it:
-
-```
-python Scripts/rag_search.py path/to/your/folder
-```
-
-## Tips
-
-- Put the machine name in your question. All the TCU manuals have the same parts (H2, F1, etc.) so if you just ask "what is the H2 resistance" it might grab the wrong one.
-- TF-IDF matches words, not meaning, so try to use the same words the manual uses.
-- Scanned PDFs won't work since there's no actual text in them.
-
-## Settings
-
-All the settings are in `configs/config.yaml`. You can change the chunk size, the overlap, how many chunks get sent to the LLM (top_k), the minimum similarity score, and which model it uses. If you change the overlap, keep it smaller than the chunk size or it will throw an error.
-
-## Problems we ran into
-
-- "No .txt or .pdf files found" usually means you're not running it from the main repo folder.
-- If it seems stuck on "Loading language model" it's probably still downloading the model.
-- If `python` isn't recognized on Windows try `py` instead.
-- If you keep the repo in OneDrive, git can get locked up. Just move it somewhere else.
+All settings are in `configs/config.yaml`.
 
 ## Files
 
-- `Scripts/rag_search.py` - the main program
-- `configs/config.yaml` - settings
-- `documents/` - the sample manuals
-- `requirements.txt` - packages
-- `notebooks/` and `Docs/` - our experiments and notes
+```
+app.py                Streamlit app
+src/rag_search.py     TF-IDF search and answer generation
+src/rag_semantic.py   search with the fine-tuned model
+src/train.py          model training
+src/evaluate.py       model evaluation
+configs/config.yaml   settings
+models/electronics/   fine-tuned model
+documents/            manuals the app searches
+```
 
-Built with pypdf, scikit-learn, transformers, torch, and flan-t5.
+## Credits
+
+Built with Streamlit, sentence-transformers, and Hugging Face Transformers. Uses [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), [flan-t5-base](https://huggingface.co/google/flan-t5-base), and the [ElectricalElectronicsIR](https://huggingface.co/datasets/disham993/ElectricalElectronicsIR) dataset.
