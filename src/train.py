@@ -57,14 +57,11 @@ val_data = val_data.select(
 train_data = train_data.select_columns(
     ["question", "passage_text"]
 )
-
 val_data = val_data.select_columns(
     ["question", "passage_text"]
 )
-
 print(f"Training samples: {len(train_data)}")
 print(f"Validation samples: {len(val_data)}")
-
 
 # Load pretrained transformer
 model = SentenceTransformer(
@@ -73,10 +70,8 @@ model = SentenceTransformer(
 )
 model.max_seq_length = config["embedding"]["max_seq_length"]
 
-
 # Define loss function
 loss = losses.MultipleNegativesRankingLoss(model)
-
 
 # Configure training
 args = SentenceTransformerTrainingArguments(
@@ -100,7 +95,6 @@ args = SentenceTransformerTrainingArguments(
     report_to="none"
 )
 
-
 # Initialize trainer
 trainer = SentenceTransformerTrainer(
     model=model,
@@ -109,7 +103,6 @@ trainer = SentenceTransformerTrainer(
     eval_dataset=val_data,
     loss=loss
 )
-
 
 # Train the model
 print("Starting training...")
