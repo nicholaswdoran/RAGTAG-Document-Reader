@@ -1,4 +1,4 @@
-# RAG Hyperparameter Configuration
+# rag_search.py (TFIDF baseline)
 
 documents:
   folder: "./documents"
@@ -22,3 +22,32 @@ llm:
   model: "google/flan-t5-base"
   max_new_tokens: 100
   truncation: true
+
+
+# rag_semantic (Hyperparameter Config)
+
+dataset:
+  name: disham993/ElectricalElectronicsIR
+
+embedding:
+  base_model: sentence-transformers/all-MiniLM-L6-v2
+  model_path: models/electronics
+  max_seq_length: 256
+
+training:
+  device: "cuda"
+  epochs: 3
+  batch_size: 16
+  learning_rate: 0.00002
+  warmup_ratio: 0.1
+  weight_decay: 0.01
+  train_samples: 16000
+  validation_samples: 2000
+  seed: 42
+
+evaluation:
+  test_samples: 2000
+  top_k: 10
+
+semantic_retrieval:
+  min_similarity: 0.35

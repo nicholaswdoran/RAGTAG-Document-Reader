@@ -1,6 +1,7 @@
-pypdf
-scikit-learn
-transformers>=4.50,<5
+sentence-transformers[train]>=4.1,<6
+transformers>=4.51,<5
+datasets
+accelerate
 torch
-sentencepiece
-pyyaml
+numpy
+rank-bm25
