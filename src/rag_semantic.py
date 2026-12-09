@@ -9,7 +9,7 @@
 # GENERATE - use an LLM to generate an answer from the context
 
 # Install: pip install -r requirements.txt
-# Run:     python rag_search.py Docs
+# Run:     python rag_search.py documents
 
 import sys
 import yaml

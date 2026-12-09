@@ -8,5 +8,5 @@ python -m venv .venv
 
 Train Model: python src/train.py
 Evaluate Model: python src/evaluate.py
-Run TFIDF Rag: python src/rag_search.py Docs
-Run LLM RAG: python src/rag_semantic.py Docs
+Run TFIDF Rag: python src/rag_search.py documents
+Run LLM RAG: python src/rag_semantic.py documents

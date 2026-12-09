@@ -5,3 +5,5 @@ accelerate
 torch
 numpy
 rank-bm25
+streamlit
+pypdf
