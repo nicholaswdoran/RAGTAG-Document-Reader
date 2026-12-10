@@ -1,0 +1,10 @@
+sentence-transformers[train]>=4.1,<6
+transformers>=4.51,<5
+datasets
+accelerate
+torch
+numpy
+rank-bm25
+streamlit
+pypdf
+optuna

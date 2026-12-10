@@ -1,0 +1,38 @@
+  Hyperparameters:
+  training:
+  device: "cuda"
+  epochs: 3
+  batch_size: 32
+  learning_rate: 0.00002
+  warmup_ratio: 0.01
+  weight_decay: 0.01
+  train_samples: 16000
+  validation_samples: 2000
+  seed: 42
+
+evaluation:
+  test_samples: 2000
+  top_k: 10
+
+semantic_retrieval:
+  min_similarity: 0.35
+  
+  Results:
+  "best_global_step": 1500,
+  "best_metric": 0.004718951415270567,
+  "best_model_checkpoint": "C:\\Users\\crsil\\Documents\\GitHub\\RAGTAG-Document-Reader\\results\\training\\checkpoint-1500",
+  "epoch": 3.0,
+  "eval_steps": 500,
+  "global_step": 1500,
+  "is_hyper_param_search": false,
+  "is_local_process_zero": true,
+  "is_world_process_zero": true,
+
+  Test:
+  Prompted: What is the resistance of Heater 1 for TCU-105
+  Answer from LM: Heating 1 is 150 ohms from TCU-101
+
+  The model seems to perform well finding the answer but did not choose the machine correctly. This could be caused from the incorrect weights applied or small chunking. 
+  
+  Changed Chunking to 100/20 and model found the correct document but the pre-trained model seems to pull information from other passages even if its not the most similar result from RAG.
+  Fix: Added passage ranking and limited Flan-T5 to only read from the correct similar document result from RAG.

@@ -1,0 +1,73 @@
+# rag_search.py (TFIDF baseline)
+
+documents:
+  folder: "./documents"
+
+chunking:
+  size: 100
+  overlap: 20
+
+tfidf:
+  stop_words: "english"
+  ngram_range: [1, 2]
+  max_features: null
+  min_df: 1
+  max_df: 1.0
+
+retrieval:
+  top_k: 2
+  min_similarity: 0.0
+
+llm:
+  model: "google/flan-t5-base"
+  max_new_tokens: 100
+  truncation: true
+
+
+# rag_semantic (Hyperparameter Config)
+
+dataset:
+  name: disham993/ElectricalElectronicsIR
+
+embedding:
+  base_model: sentence-transformers/all-MiniLM-L6-v2
+  model_path: models/electronics
+  max_seq_length: 256
+
+training:
+  device: "auto"
+  epochs: 3
+  batch_size: 32
+  learning_rate: 6.34e-05
+  warmup_ratio: 0.066
+  weight_decay: 0.0167
+  train_samples: 16000       #80/10/10 split <-- 20,000 Total samples
+  validation_samples: 2000   #80/10/10 split <-- 20,000 Total samples
+  seed: 42
+
+evaluation:
+  test_samples: 2000   #80/10/10 split <-- 20,000 Total samples
+  top_k: 10
+
+semantic_retrieval:
+  min_similarity: 0.2 #Minimum cosine similarity threshold for retrieval
+
+ #optuna parameteres
+optimization: 
+  trials: 15
+  train_samples: 4000
+  validation_samples: 1000
+
+  learning_rate_min: 0.000001
+  learning_rate_max: 0.0001
+
+  batch_sizes: [16, 32, 64]
+
+  epochs_min: 1
+  epochs_max: 3
+
+  warmup_ratio_min: 0.0
+  warmup_ratio_max: 0.15
+
+  weight_decay_min: 0.0
+  weight_decay_max: 0.1
