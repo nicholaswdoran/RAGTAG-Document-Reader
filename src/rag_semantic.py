@@ -226,11 +226,28 @@ if __name__ == "__main__":
         )
         print(f"Best passage: {chunk[:300]}...\n")
 
-        # Retrieve chunks 
+
+        # Retrieve and rank all passages
         results = rag.search(
             query,
-            top_k=config["retrieval"]["top_k"]
+            top_k=len(rag.chunks)
         )
+
+        # Only accept passages from the selected document
+        results = [
+            result for result in results
+            if result[0] == filename
+            and result[1] > config["semantic_retrieval"]["min_similarity"]
+        ]
+
+        # Select the highest-ranking passages
+        results = results[:config["retrieval"]["top_k"]]
+
+        # Check that relevant passages exist
+        if not results:
+            print("No relevant passages found.\n")
+            continue
+
         # Build the LLM prompt
         prompt = build_prompt(query, results)
 

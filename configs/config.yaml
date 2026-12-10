@@ -4,8 +4,8 @@ documents:
   folder: "./documents"
 
 chunking:
-  size: 60
-  overlap: 10
+  size: 100
+  overlap: 20
 
 tfidf:
   stop_words: "english"
@@ -37,17 +37,17 @@ embedding:
 training:
   device: "cuda"
   epochs: 3
-  batch_size: 16
+  batch_size: 32
   learning_rate: 0.00002
-  warmup_ratio: 0.1
+  warmup_ratio: 0.01
   weight_decay: 0.01
-  train_samples: 16000
-  validation_samples: 2000
+  train_samples: 16000       #80/10/10 split <-- 20,000 Total samples
+  validation_samples: 2000   #80/10/10 split <-- 20,000 Total samples
   seed: 42
 
 evaluation:
-  test_samples: 2000
+  test_samples: 2000   #80/10/10 split <-- 20,000 Total samples
   top_k: 10
 
 semantic_retrieval:
-  min_similarity: 0.35
+  min_similarity: 0.2 #Minimum cosine similarity threshold for retrieval

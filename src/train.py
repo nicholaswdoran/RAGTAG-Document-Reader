@@ -4,6 +4,8 @@ from pathlib import Path
 import yaml
 import torch
 from datasets import load_dataset
+import re           #Cleaning
+import unicodedata  #Cleaning
 from sentence_transformers import (
     SentenceTransformer,
     SentenceTransformerTrainer,
@@ -18,9 +20,27 @@ ROOT = Path(__file__).resolve().parent.parent
 with open(ROOT / "configs" / "config.yaml", "r") as file:
     config = yaml.safe_load(file)
 train_config = config["training"]
-
 device = "cuda" if torch.cuda.is_available() else "cpu"
 print(f"Using device: {device}")
+
+# Data cleaning
+def clean_dataset(data):
+    # Remove missing or empty samples
+    data = data.filter(
+        lambda row: row["question"]
+        and row["passage_text"]
+        and row["question"].strip()
+        and row["passage_text"].strip()
+    )
+    # Remove unnecessary whitespace
+    data = data.map(
+        lambda row: {
+            "question": " ".join(row["question"].split()),
+            "passage_text": " ".join(row["passage_text"].split())
+        }
+    )
+    return data
+
 
 # Load dataset
 print("Loading electronics dataset...")
@@ -28,8 +48,8 @@ dataset = load_dataset(config["dataset"]["name"])
 
 
 # Prepare training and validation data
-train_data = dataset["train"]
-val_data = dataset["validation"]
+train_data = clean_dataset(dataset["train"])
+val_data = clean_dataset(dataset["validation"])
 
 
 # Shuffle and select samples
@@ -63,14 +83,14 @@ val_data = val_data.select_columns(
 print(f"Training samples: {len(train_data)}")
 print(f"Validation samples: {len(val_data)}")
 
-# Load pretrained transformer
+# Load transformer
 model = SentenceTransformer(
     config["embedding"]["base_model"],
     device=device
 )
 model.max_seq_length = config["embedding"]["max_seq_length"]
 
-# Define loss function
+#loss function
 loss = losses.MultipleNegativesRankingLoss(model)
 
 # Configure training
