@@ -15,6 +15,14 @@ Nick added placeholder files for MLflow tracking, notebooks, datasets, configs, 
 
  Nick and Connor led a peer workshop on searching technical documents with text vectors and cosine similarity. The goal was to compare two methods on a DC motor manual: TF-IDF, which matches keywords, and sentence embeddings (all-MiniLM-L6-v2), which match meaning. Classmates followed along in a Google Colab notebook that ran on CPU only. The group showed where keyword search works well and where meaning-based search does better, especially when a question uses different words than the manual. The workshop also gave peers a hands-on introduction to retrieval. This is the birth of the idea behind the group's RAGTAG technician assistant project.
 
+**November 20, 2026: RAG research**
+
+ Nick and Connor looked into specific RAG that exist and how they are alike/different. Documented these differences to see if we could pull the strengths and weaknesses from each one. We found that tuning will be a big challenge but we can find ways to optimize this (Chunking seems to be relevent).
+
+ **November 23, 2026: Goals and discussion**
+
+ Nick and Connor spoke about goals and what we want this project to look like. Talked about autotuner platforms, app developement, Streamlit and what the final product accomplishes. We did have to dial it back from image scanning since that was out of the scope of our current timeline but it could be something we come back to in the future
+
 **Dec 1, 2026: nick-dev and connor-dev branches**
 
 Nick started his own branch, nick-dev. The only change was turning the empty notebook into a valid blank notebook.
